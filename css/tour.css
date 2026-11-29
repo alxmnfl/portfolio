@@ -20,7 +20,7 @@
 
 .tour-bubble {
   position: absolute; left: 18px; top: 26px;
-  width: max-content; max-width: min(280px, 80vw);
+  width: max-content; max-width: min(280px, calc(100vw - 16px));
   padding: .7rem .9rem .75rem;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -29,9 +29,6 @@
   pointer-events: auto;
 }
 .tour-cursor.flip-y .tour-bubble { top: auto; bottom: 6px; border-radius: 14px 14px 14px 4px; }
-.tour-cursor.flip-x .tour-bubble { left: auto; right: 8px; }
-.tour-cursor.flip-x.flip-y .tour-bubble { border-radius: 14px 14px 4px 14px; }
-.tour-cursor.flip-x:not(.flip-y) .tour-bubble { border-radius: 14px 4px 14px 14px; }
 
 .tour-name { display: block; font-family: var(--mono); font-size: .7rem; color: var(--muted); }
 .tour-text { margin-top: .15rem; font-size: .9rem; line-height: 1.45; color: var(--text); }
@@ -72,3 +69,23 @@
 }
 .tour-cursor.paused .tour-progress i { animation-play-state: paused; }
 @keyframes tour-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* "Take a tour again" at the bottom of the home page */
+.tour-again {
+  display: flex; justify-content: center;
+  margin-top: 5rem;
+  padding: 1.6rem 0 2.4rem;
+  border-top: 1px solid var(--border);
+}
+.tour-again button {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .6rem 1.1rem;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono); font-size: .8rem;
+  cursor: pointer;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.tour-again button:hover { color: var(--text); border-color: var(--muted); background: var(--surface); }

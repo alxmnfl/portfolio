@@ -28,7 +28,7 @@
   .sidebar > .side-name { display: none; }
   .sidebar .side-nav { margin-top: 0; }
   .sidebar.open { transform: none; visibility: visible; box-shadow: 20px 0 60px rgba(0, 0, 0, .6); }
-  .page { margin-left: 0; padding: 0 5vw; }
+  .page { margin-left: 0; padding: 0 5vw; overflow-x: clip; }   /* stop the side project cards from widening the page */
 }
 @media (max-width: 640px) {
   .chip { white-space: normal; }

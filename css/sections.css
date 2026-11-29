@@ -390,17 +390,6 @@
 .form-note { font-size: .9rem; color: var(--muted); }
 .form-note:empty { display: none; }
 
-.footer {
-  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
-  margin-top: 5rem;
-  padding: 1.6rem 0 2rem;
-  border-top: 1px solid var(--border);
-  font-family: var(--mono);
-  font-size: .8rem;
-  color: var(--muted);
-}
-.back-top:hover { color: var(--text); }
-
 /* Inquiry success panel (shown after a confirmed send) */
 .inquiry-sent { padding: 3rem 2rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: .8rem; }
 .inquiry-body[hidden], .inquiry-sent[hidden] { display: none; }

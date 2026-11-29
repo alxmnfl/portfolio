@@ -1,5 +1,6 @@
 // ---------- Guided tour: a named cursor that walks visitors through the portfolio ----------
 // Advances on its own (hover the bubble to pause); auto-starts once on the first visit (localStorage "tourDone").
+// "Take a tour again" at the bottom of the page replays it.
 // Steps whose target is hidden (e.g. sidebar on mobile, typing test on touch) are skipped.
 const TOUR_NAME = "Alexander";
 const TOUR_STEPS = [
@@ -35,6 +36,12 @@ const TOUR_STEPS = [
       </div>
     </div>`;
   document.body.append(cursor);
+
+  // Replay button at the bottom of the page
+  const again = document.createElement("div");
+  again.className = "tour-again";
+  again.innerHTML = '<button type="button">Take a tour again <span aria-hidden="true">&#8634;</span></button>';
+  document.querySelector("main.page")?.append(again);
 
   const textEl = cursor.querySelector(".tour-text");
   const countEl = cursor.querySelector(".tour-count");
@@ -77,14 +84,18 @@ const TOUR_STEPS = [
     el && el.getClientRects().length > 0 && (el.checkVisibility?.({ visibilityProperty: true }) ?? true);
 
   // Point the cursor at the bottom-center of the target; flip the bubble above when near the bottom.
+  // The bubble is shifted horizontally so it always stays inside the screen (matters on phones).
   function place() {
     if (!target) return;
     const r = target.getBoundingClientRect();
-    const x = Math.min(Math.max(r.left + Math.min(r.width / 2, 160), 12), innerWidth - 40);
+    const vw = document.documentElement.clientWidth; // visible width (innerWidth grows if anything overflows)
+    const x = Math.min(Math.max(r.left + Math.min(r.width / 2, 160), 12), vw - 40);
     const y = Math.min(Math.max(r.bottom - Math.min(r.height * 0.25, 40), 12), innerHeight - 40);
     cursor.style.transform = `translate(${x}px, ${y}px)`;
     cursor.classList.toggle("flip-y", y > innerHeight - 190);
-    cursor.classList.toggle("flip-x", x > innerWidth - 300);
+    const bw = bubble.offsetWidth;
+    const left = Math.min(Math.max(x + 18, 8), vw - bw - 8);
+    bubble.style.left = `${left - x}px`;
   }
   const follow = () => {
     cancelAnimationFrame(raf);
@@ -138,6 +149,10 @@ const TOUR_STEPS = [
   }
 
   nextBtn.addEventListener("click", () => show(i + 1));
+  again.querySelector("button").addEventListener("click", () => {
+    if (!cursor.hidden) end();
+    start();
+  });
   cursor.querySelector(".tour-skip").addEventListener("click", end);
   document.addEventListener("keydown", (e) => {
     if (cursor.hidden || document.body.classList.contains("ask-open")) return;
@@ -145,8 +160,9 @@ const TOUR_STEPS = [
     else if (e.key === "ArrowRight") show(i + 1);
     else if (e.key === "ArrowLeft" && i > 0) show(i - 1);
   });
-  bubble.addEventListener("mouseenter", pause);
-  bubble.addEventListener("mouseleave", resume);
+  // Hover-to-pause is mouse only: on touch screens a tap would pause without ever resuming.
+  bubble.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && pause());
+  bubble.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && resume());
 
   if (!localStorage.getItem("tourDone")) setTimeout(start, 1200);
 })();

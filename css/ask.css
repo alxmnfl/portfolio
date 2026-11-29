@@ -133,3 +133,6 @@ body.ask-open { overflow: hidden; }
   .type-kb kbd.space { width: 12rem; }
   .type-stats { gap: 2rem; }
 }
+
+/* shortcut hints are meaningless without a keyboard */
+@media (hover: none) { .ask-keys { display: none; } }
