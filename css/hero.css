@@ -48,19 +48,24 @@
   width: 15px; height: 15px;
   fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
-.chip-ai { padding: .2rem .35rem; gap: 0; background: #f4f4f5; }
+/* AI logos as a stack of white, slightly tilted tiles with black glyphs */
+.chip-ai { padding: 0 .15rem; gap: 0; background: none; border: 0; vertical-align: middle; }
 .chip-ai .ai {
   display: grid; place-items: center;
-  width: 26px; height: 26px;
-  border-radius: 50%;
+  width: 30px; height: 30px;
+  border-radius: 9px;
   background: #fff;
-  border: 2px solid #f4f4f5;
+  border: 1.5px solid var(--bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+  transform: rotate(-6deg);
+  transition: transform .25s ease;
 }
-.chip-ai .ai + .ai { margin-left: -6px; }
-.chip-ai .ai svg { width: 16px; height: 16px; stroke: none; }
-.chip-ai .ic-claude svg { fill: #d97757; }
-.chip-ai .ic-gemini svg { fill: url(#gemGrad); }
-.chip-ai .ic-openai svg { fill: #111; }
+.chip-ai .ai:nth-child(2) { transform: rotate(4deg) translateY(-1px); }
+.chip-ai .ai:nth-child(3) { transform: rotate(-3deg); }
+.chip-ai .ai + .ai { margin-left: -7px; }
+.chip-ai:hover .ai { transform: none; }
+.chip-ai .ai svg { width: 17px; height: 17px; stroke: none; }
+.chip-ai .ai svg, .chip-ai .ic-gemini svg { fill: #111; }
 
 .hero-links { display: flex; flex-wrap: wrap; gap: 1.4rem; margin-top: 2.2rem; font-family: var(--mono); font-size: .9rem; }
 .hero-links a { color: var(--muted); transition: color .2s; }

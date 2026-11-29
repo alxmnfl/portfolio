@@ -100,3 +100,6 @@
   }
   [data-theme="light"] .field select option:checked { background: #eee; }
 }
+
+/* AI logo tiles: thin edge so white tiles stand out on the light page */
+[data-theme="light"] .chip-ai .ai { border-color: #dcdcdc; }
