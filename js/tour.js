@@ -1,0 +1,152 @@
+// ---------- Guided tour: a named cursor that walks visitors through the portfolio ----------
+// Advances on its own (hover the bubble to pause); auto-starts once on the first visit (localStorage "tourDone").
+// Steps whose target is hidden (e.g. sidebar on mobile, typing test on touch) are skipped.
+const TOUR_NAME = "Alexander";
+const TOUR_STEPS = [
+  { el: ".hero-name", text: "Hi, I'm Alexander! Let me show you around my portfolio." },
+  { el: ".stats", text: "Quick numbers: years of experience, projects shipped and happy clients." },
+  { el: "#about", text: "A bit about me and how I work." },
+  { el: ".fan", text: "My projects. Click the side cards or the arrows to flip through them." },
+  { el: "#stack", text: "The stack and tools I build with every day." },
+  { el: ".certs", text: "Certifications. Click View to see the certificate." },
+  { el: ".gh", text: "My GitHub activity over the last year." },
+  { el: ".ask-trigger:not(.type-trigger)", text: "Got a question? Ask me anything here, or press Alt + K." },
+  { el: ".type-trigger", text: "Need a break? Try the typing test with Alt + J." },
+  { el: ".prefs", text: "Switch between light and dark, or turn on UI sounds." },
+  { el: '.side-nav a[href="contact.html"]', text: "Want to work together? Send me an inquiry here." },
+];
+
+(() => {
+  if (!document.querySelector(TOUR_STEPS[0].el)) return; // tour only runs on the home page
+
+  const cursor = document.createElement("div");
+  cursor.className = "tour-cursor";
+  cursor.hidden = true;
+  cursor.innerHTML = `
+    <svg class="tour-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 9-7 1.6L9.6 20z"/></svg>
+    <div class="tour-bubble" role="dialog" aria-live="polite" aria-label="Portfolio tour">
+      <span class="tour-name">${TOUR_NAME}</span>
+      <p class="tour-text"></p>
+      <div class="tour-progress"><i></i></div>
+      <div class="tour-actions">
+        <span class="tour-count"></span>
+        <button type="button" class="tour-skip">Skip</button>
+        <button type="button" class="tour-next">Next</button>
+      </div>
+    </div>`;
+  document.body.append(cursor);
+
+  const textEl = cursor.querySelector(".tour-text");
+  const countEl = cursor.querySelector(".tour-count");
+  const nextBtn = cursor.querySelector(".tour-next");
+  const bubble = cursor.querySelector(".tour-bubble");
+  const bar = cursor.querySelector(".tour-progress i");
+
+  let steps = [];
+  let i = -1;
+  let target = null;
+  let raf = 0;
+  let timer = 0;       // auto-advance timeout
+  let remaining = 0;   // ms left on the current step
+  let startedAt = 0;
+  let paused = false;
+
+  // Reading time: a base pause plus a little per character.
+  const stepDuration = (text) => 3500 + text.length * 30;
+
+  function runTimer() {
+    clearTimeout(timer);
+    startedAt = Date.now();
+    timer = setTimeout(() => show(i + 1), remaining);
+  }
+  function pause() {
+    if (paused || cursor.hidden) return;
+    paused = true;
+    clearTimeout(timer);
+    remaining -= Date.now() - startedAt;
+    cursor.classList.add("paused");
+  }
+  function resume() {
+    if (!paused || cursor.hidden) return;
+    paused = false;
+    cursor.classList.remove("paused");
+    runTimer();
+  }
+
+  const visible = (el) =>
+    el && el.getClientRects().length > 0 && (el.checkVisibility?.({ visibilityProperty: true }) ?? true);
+
+  // Point the cursor at the bottom-center of the target; flip the bubble above when near the bottom.
+  function place() {
+    if (!target) return;
+    const r = target.getBoundingClientRect();
+    const x = Math.min(Math.max(r.left + Math.min(r.width / 2, 160), 12), innerWidth - 40);
+    const y = Math.min(Math.max(r.bottom - Math.min(r.height * 0.25, 40), 12), innerHeight - 40);
+    cursor.style.transform = `translate(${x}px, ${y}px)`;
+    cursor.classList.toggle("flip-y", y > innerHeight - 190);
+    cursor.classList.toggle("flip-x", x > innerWidth - 300);
+  }
+  const follow = () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(place);
+  };
+
+  function show(n) {
+    target?.classList.remove("tour-focus");
+    i = n;
+    if (i >= steps.length) return end();
+    const step = steps[i];
+    target = document.querySelector(step.el);
+    target.classList.add("tour-focus");
+    target.classList.add("in"); // force reveal-on-scroll content to show
+    target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    textEl.textContent = step.text;
+    countEl.textContent = `${i + 1} / ${steps.length}`;
+    nextBtn.textContent = i === steps.length - 1 ? "Done" : "Next";
+    place();
+
+    // restart the progress bar and the auto-advance timer for this step
+    remaining = stepDuration(step.text);
+    bar.style.animation = "none";
+    void bar.offsetWidth;
+    bar.style.animation = "";
+    bar.style.animationDuration = `${remaining}ms`;
+    if (!paused) runTimer();
+  }
+
+  function start() {
+    steps = TOUR_STEPS.filter((s) => visible(document.querySelector(s.el)));
+    if (!steps.length) return;
+    cursor.hidden = false;
+    requestAnimationFrame(() => cursor.classList.add("on"));
+    addEventListener("scroll", follow, true);
+    addEventListener("resize", follow);
+    show(0);
+  }
+
+  function end() {
+    clearTimeout(timer);
+    paused = false;
+    cursor.classList.remove("paused");
+    target?.classList.remove("tour-focus");
+    target = null;
+    cursor.classList.remove("on");
+    cursor.hidden = true;
+    removeEventListener("scroll", follow, true);
+    removeEventListener("resize", follow);
+    localStorage.setItem("tourDone", "1");
+  }
+
+  nextBtn.addEventListener("click", () => show(i + 1));
+  cursor.querySelector(".tour-skip").addEventListener("click", end);
+  document.addEventListener("keydown", (e) => {
+    if (cursor.hidden || document.body.classList.contains("ask-open")) return;
+    if (e.key === "Escape") end();
+    else if (e.key === "ArrowRight") show(i + 1);
+    else if (e.key === "ArrowLeft" && i > 0) show(i - 1);
+  });
+  bubble.addEventListener("mouseenter", pause);
+  bubble.addEventListener("mouseleave", resume);
+
+  if (!localStorage.getItem("tourDone")) setTimeout(start, 1200);
+})();

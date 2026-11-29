@@ -1,0 +1,102 @@
+/* ===========================
+   SIDEBAR PREFS (theme + sound)
+   =========================== */
+.prefs { display: flex; align-items: center; gap: .5rem; }
+.theme-switch {
+  display: inline-flex; gap: .15rem;
+  padding: .2rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.theme-switch button, .sound-toggle {
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  background: none; border: 0; border-radius: 50%;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .2s, background .2s;
+}
+.sound-toggle { width: 36px; height: 36px; border: 1px solid var(--border); }
+.theme-switch button:hover, .sound-toggle:hover { color: var(--text); }
+.theme-switch button[aria-checked="true"] { color: var(--text); background: var(--surface-2); }
+.theme-switch svg, .sound-toggle svg {
+  width: 15px; height: 15px;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ===========================
+   LIGHT THEME
+   Variables cover most of the site; the rules below replace
+   colors that are hardcoded for the dark theme.
+   =========================== */
+:root { color-scheme: dark; }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fafafa;
+  --surface: #f0f0f0;
+  --surface-2: #e6e6e6;
+  --border: #e2e2e2;
+  --text: #111111;
+  --muted: #6b6b6b;
+}
+[data-theme="light"] body { background-image: radial-gradient(rgba(0, 0, 0, .07) 1px, transparent 1px); }
+
+/* overlays */
+[data-theme="light"] .ask-overlay { background: rgba(250, 250, 250, .72); }
+[data-theme="light"] .type-text { color: #bdbdbd; }
+[data-theme="light"] .type-kb kbd { box-shadow: 0 2px 0 #d4d4d4; }
+[data-theme="light"] .type-kb kbd.next { border-color: #a3a3a3; }
+[data-theme="light"] .type-kb kbd.hit { box-shadow: none; }
+
+/* mobile top bar */
+@media (max-width: 960px) {
+  [data-theme="light"] .topbar { background: rgba(250, 250, 250, .85); }
+  [data-theme="light"] .sidebar.open { box-shadow: 20px 0 60px rgba(0, 0, 0, .12); }
+}
+
+/* certifications */
+[data-theme="light"] .cert {
+  border-color: var(--border);
+  background: linear-gradient(180deg, #ffffff, #f5f5f5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .06);
+}
+[data-theme="light"] .cert:hover, [data-theme="light"] .cert:focus-within {
+  border-color: #cfcfcf;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .1);
+}
+[data-theme="light"] .cert-icon { background: #fff; border-color: var(--border); }
+[data-theme="light"] .cert-meta { color: #9a9a9a; }
+
+/* github graph: darker dots = more activity */
+[data-theme="light"] .gh-grid span::before { background: #d9d9d9; }
+[data-theme="light"] .gh-grid span[data-l="1"]::before { background: #a3a3a3; }
+[data-theme="light"] .gh-grid span[data-l="2"]::before { background: #6b6b6b; }
+[data-theme="light"] .gh-grid span[data-l="3"]::before { background: #3a3a3a; }
+[data-theme="light"] .gh-grid span[data-l="4"]::before { background: #111; }
+
+/* projects */
+[data-theme="light"] .fan-card { box-shadow: 0 30px 60px rgba(0, 0, 0, .1); }
+[data-theme="light"] .thumb { background: linear-gradient(160deg, #f2f2f2, #e4e4e4); color: rgba(0, 0, 0, .12); }
+[data-theme="light"] .gallery { background: #f0f0f0; }
+[data-theme="light"] .gallery-dot { background: rgba(0, 0, 0, .25); }
+[data-theme="light"] .gallery-dot.active { background: var(--accent); }
+[data-theme="light"] .ptag-status { color: #16a34a; border-color: rgba(22, 163, 74, .4); }
+
+/* tool icons that were pure white */
+[data-theme="light"] .ic-github, [data-theme="light"] .ic-openai { --c: #111111; }
+
+/* contact form */
+[data-theme="light"] .inquiry { background: #fff; }
+[data-theme="light"] .field input,
+[data-theme="light"] .field select,
+[data-theme="light"] .field textarea,
+[data-theme="light"] .btn-ghost { border-color: #d4d4d4; }
+[data-theme="light"] .field select:hover { border-color: #bbb; }
+@supports (appearance: base-select) {
+  [data-theme="light"] .field select::picker(select) {
+    border-color: #d4d4d4;
+    background: #fff;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .1);
+  }
+  [data-theme="light"] .field select option:checked { background: #eee; }
+}

@@ -317,7 +317,54 @@
   transition: border-color .2s;
 }
 .field textarea { resize: vertical; min-height: 9rem; }
-.field select { background: var(--bg); cursor: pointer; }
+.field select {
+  appearance: none;
+  padding-right: 2.6rem;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8b8b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 1rem center / 16px;
+  cursor: pointer;
+}
+.field select:hover { border-color: #444; }
+.field select:has(option[value=""]:checked) { color: #6b6b6b; }   /* placeholder state */
+.field select option { background: var(--bg); color: var(--text); }
+
+/* Fully styled popup where supported (Chromium 135+); other browsers keep the native list. */
+@supports (appearance: base-select) {
+  .field select, .field select::picker(select) { appearance: base-select; }
+  .field select { display: flex; align-items: center; background-image: none; }
+  .field select::picker-icon {
+    color: var(--muted);
+    transition: rotate .2s;
+  }
+  .field select:open { border-color: var(--muted); }
+  .field select:open::picker-icon { rotate: 180deg; }
+  .field select::picker(select) {
+    margin-top: .4rem;
+    padding: .35rem;
+    border: 1px solid #333;
+    border-radius: 10px;
+    background: #111;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .6);
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity .15s, translate .15s, overlay .15s allow-discrete, display .15s allow-discrete;
+  }
+  .field select:open::picker(select) { opacity: 1; translate: 0 0; }
+  @starting-style {
+    .field select:open::picker(select) { opacity: 0; translate: 0 -4px; }
+  }
+  .field select option {
+    gap: .6rem;
+    padding: .6rem .75rem;
+    border-radius: 7px;
+    background: transparent;
+    font-size: .92rem;
+    cursor: pointer;
+  }
+  .field select option[value=""] { color: #6b6b6b; }
+  .field select option:hover, .field select option:focus-visible { background: var(--surface-2); outline: none; }
+  .field select option:checked { background: #1f1f1f; }
+  .field select option::checkmark { color: #22c55e; }
+}
 .field input::placeholder, .field textarea::placeholder { color: #6b6b6b; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--muted); }
 .field small { font-size: .75rem; color: #6b6b6b; }

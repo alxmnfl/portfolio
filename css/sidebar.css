@@ -13,7 +13,9 @@
   font-family: var(--mono);
   z-index: 50;
   overflow-y: auto;
+  scrollbar-width: none;            /* still scrollable on short screens, just no visible bar */
 }
+.sidebar::-webkit-scrollbar { display: none; }
 .side-name { font-family: var(--mono); font-size: 1.1rem; font-weight: 500; letter-spacing: -.01em; }
 
 .side-nav { display: flex; flex-direction: column; gap: .2rem; margin-top: 3rem; }
