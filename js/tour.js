@@ -9,7 +9,6 @@ const TOUR_STEPS = [
   { el: "#about", text: "A bit about me and how I work." },
   { el: ".fan", text: "My projects. Click the side cards or the arrows to flip through them." },
   { el: "#stack", text: "The stack and tools I build with every day." },
-  { el: ".path", text: "My learning path: front-end now, back-end next." },
   { el: ".certs", text: "Certifications. Click View to see the certificate." },
   { el: ".gh", text: "My GitHub activity over the last year." },
   { el: ".ask-trigger:not(.type-trigger)", text: "Got a question? Ask me anything here, or press Alt + K." },

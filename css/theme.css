@@ -81,8 +81,6 @@
 [data-theme="light"] .gallery-dot { background: rgba(0, 0, 0, .25); }
 [data-theme="light"] .gallery-dot.active { background: var(--accent); }
 [data-theme="light"] .ptag-status { color: #16a34a; border-color: rgba(22, 163, 74, .4); }
-[data-theme="light"] .path-step.now::before { background: #16a34a; border-color: #16a34a; }
-[data-theme="light"] .path-step.now .path-stage { color: #16a34a; }
 
 /* tool icons that were pure white */
 [data-theme="light"] .ic-github, [data-theme="light"] .ic-openai { --c: #111111; }
