@@ -232,6 +232,28 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+.stack-sub-first { margin-top: 0; }
+.stack-sub em { font-style: normal; letter-spacing: .04em; text-transform: none; opacity: .7; }
+.stack-chips-muted span { color: var(--muted); background: transparent; border-style: dashed; }
+
+/* Learning path: vertical timeline, the "now" step pulses like .ptag-status */
+.path { list-style: none; position: relative; display: grid; gap: 1.6rem; padding-left: 2rem; }
+.path::before { content: ""; position: absolute; left: .45rem; top: .6rem; bottom: .6rem; border-left: 1px dashed var(--border); }
+.path-step { position: relative; padding: 1.3rem 1.4rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.path-step::before {
+  content: ""; position: absolute; left: calc(-2rem + .45rem - 6px); top: 1.6rem;
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--muted);
+}
+.path-step.done::before { background: var(--muted); }
+.path-step.now { border-color: var(--muted); }
+.path-step.now::before { background: #4ade80; border-color: #4ade80; animation: status-pulse 1.6s ease-in-out infinite; }
+.path-stage { font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.path-step.now .path-stage { color: #4ade80; }
+.path-step h3 { margin: .3rem 0 .4rem; font-size: 1.1rem; font-weight: 600; }
+.path-step p { color: var(--muted); margin-bottom: .9rem; }
+@media (prefers-reduced-motion: reduce) { .path-step.now::before { animation: none; } }
+
 .tools { display: flex; flex-wrap: wrap; gap: .6rem; }
 .tool {
   display: inline-flex; align-items: center; gap: .5rem;
