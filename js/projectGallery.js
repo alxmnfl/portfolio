@@ -1,32 +1,42 @@
 // ---------- Project gallery: slow auto-sliding screenshots ----------
-const SLIDE_MS = 5000;
-document.querySelectorAll("[data-gallery]").forEach((gallery) => {
-  const slides = [...gallery.querySelectorAll(".gallery-slide")];
-  const dots = [...gallery.querySelectorAll(".gallery-dot")];
-  let i = 0,
-    timer;
+(() => {
+  const SLIDE_INTERVAL_MS = 5000;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const show = (n) => {
-    slides[i].classList.remove("active");
-    dots[i].classList.remove("active");
-    i = (n + slides.length) % slides.length;
-    slides[i].classList.add("active");
-    dots[i].classList.add("active");
-  };
-  const start = () => {
-    if (!reduceMotionGallery) timer = setInterval(() => show(i + 1), SLIDE_MS);
-  };
-  const stop = () => clearInterval(timer);
-  const reduceMotionGallery = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("[data-gallery]").forEach((gallery) => {
+    const slides = [...gallery.querySelectorAll(".gallery-slide")];
+    const dots = [...gallery.querySelectorAll(".gallery-dot")];
+    let current = 0;
+    let timer = null;
 
-  dots.forEach((d, n) =>
-    d.addEventListener("click", () => {
-      stop();
-      show(n);
-      start();
-    }),
-  );
-  gallery.addEventListener("mouseenter", stop);
-  gallery.addEventListener("mouseleave", start);
-  start();
-});
+    function showSlide(index) {
+      slides[current].classList.remove("active");
+      dots[current].classList.remove("active");
+      current = (index + slides.length) % slides.length; // wrap around at both ends
+      slides[current].classList.add("active");
+      dots[current].classList.add("active");
+    }
+
+    function startAutoplay() {
+      if (reduceMotion) return;
+      timer = setInterval(() => showSlide(current + 1), SLIDE_INTERVAL_MS);
+    }
+
+    function stopAutoplay() {
+      clearInterval(timer);
+    }
+
+    dots.forEach((dot, index) => {
+      dot.addEventListener("click", () => {
+        stopAutoplay();
+        showSlide(index);
+        startAutoplay();
+      });
+    });
+
+    // Pause while the visitor is looking at the screenshots.
+    gallery.addEventListener("mouseenter", stopAutoplay);
+    gallery.addEventListener("mouseleave", startAutoplay);
+    startAutoplay();
+  });
+})();

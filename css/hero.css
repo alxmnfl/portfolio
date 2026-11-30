@@ -5,7 +5,10 @@
   margin-left: var(--side-w);
   padding: 0 4vw;
 }
-.page > * { max-width: var(--content-w); margin-inline: auto; }
+.page > * {
+  max-width: var(--content-w);
+  margin-inline: auto;
+}
 
 .hero {
   display: grid;
@@ -16,7 +19,11 @@
 }
 
 /* black & white dithered portrait; profileDither.js swaps the <img> for a canvas */
-.portrait img, .portrait canvas { display: block; width: 100%; height: auto; }
+.portrait img, .portrait canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .portrait img { filter: grayscale(1) contrast(1.15); }   /* shown if the canvas cannot be drawn */
 .portrait img[hidden] { display: none; }
 
@@ -28,12 +35,21 @@
   letter-spacing: -.03em;
   margin-bottom: 1.6rem;
 }
-.hero-bio { font-size: 1.12rem; line-height: 2.3; color: var(--muted); }
+.hero-bio {
+  font-size: 1.12rem;
+  line-height: 2.3;
+  color: var(--muted);
+}
 .hero-bio + .hero-bio { margin-top: 1rem; }
-.hero-bio strong { color: var(--text); font-weight: 600; }
+.hero-bio strong {
+  color: var(--text);
+  font-weight: 600;
+}
 
 .chip {
-  display: inline-flex; align-items: center; gap: .4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
   padding: .15rem .65rem;
   border-radius: 999px;
   background: var(--surface-2);
@@ -45,14 +61,27 @@
   white-space: nowrap;
 }
 .chip svg {
-  width: 15px; height: 15px;
-  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* AI logos as a stack of white, slightly tilted tiles with black glyphs */
-.chip-ai { padding: 0 .15rem; gap: 0; background: none; border: 0; vertical-align: middle; }
+.chip-ai {
+  padding: 0 .15rem;
+  gap: 0;
+  background: none;
+  border: 0;
+  vertical-align: middle;
+}
 .chip-ai .ai {
-  display: grid; place-items: center;
-  width: 30px; height: 30px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
   border-radius: 9px;
   background: #fff;
   border: 1.5px solid var(--bg);
@@ -64,11 +93,25 @@
 .chip-ai .ai:nth-child(3) { transform: rotate(-3deg); }
 .chip-ai .ai + .ai { margin-left: -7px; }
 .chip-ai:hover .ai { transform: none; }
-.chip-ai .ai svg { width: 17px; height: 17px; stroke: none; }
+.chip-ai .ai svg {
+  width: 17px;
+  height: 17px;
+  stroke: none;
+}
 .chip-ai .ai svg, .chip-ai .ic-gemini svg { fill: #111; }
 
-.hero-links { display: flex; flex-wrap: wrap; gap: 1.4rem; margin-top: 2.2rem; font-family: var(--mono); font-size: .9rem; }
-.hero-links a { color: var(--muted); transition: color .2s; }
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  margin-top: 2.2rem;
+  font-family: var(--mono);
+  font-size: .9rem;
+}
+.hero-links a {
+  color: var(--muted);
+  transition: color .2s;
+}
 .hero-links a:hover { color: var(--text); }
 
 /* info strip + stats under the hero */
@@ -82,7 +125,12 @@
 .strip > div, .stats > div { padding: 1.4rem 1.2rem; }
 .strip > div + div, .stats > div + div { border-left: 1px solid var(--border); }
 .strip > div:first-child, .stats > div:first-child { padding-left: 0; }
-.strip b { display: block; font-family: var(--mono); font-size: .92rem; font-weight: 600; }
+.strip b {
+  display: block;
+  font-family: var(--mono);
+  font-size: .92rem;
+  font-weight: 600;
+}
 .strip span, .stats span {
   display: block;
   font-family: var(--mono);
@@ -91,4 +139,10 @@
   text-transform: uppercase;
   color: var(--muted);
 }
-.stats strong { display: block; font-family: var(--mono); font-size: 1.7rem; font-weight: 500; margin-bottom: .3rem; }
+.stats strong {
+  display: block;
+  font-family: var(--mono);
+  font-size: 1.7rem;
+  font-weight: 500;
+  margin-bottom: .3rem;
+}

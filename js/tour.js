@@ -50,9 +50,9 @@ const TOUR_STEPS = [
   const bar = cursor.querySelector(".tour-progress i");
 
   let steps = [];
-  let i = -1;
+  let stepIndex = -1;
   let target = null;
-  let raf = 0;
+  let frameRequest = 0;
   let timer = 0;       // auto-advance timeout
   let remaining = 0;   // ms left on the current step
   let startedAt = 0;
@@ -64,7 +64,7 @@ const TOUR_STEPS = [
   function runTimer() {
     clearTimeout(timer);
     startedAt = Date.now();
-    timer = setTimeout(() => show(i + 1), remaining);
+    timer = setTimeout(() => show(stepIndex + 1), remaining);
   }
   function pause() {
     if (paused || cursor.hidden) return;
@@ -80,53 +80,56 @@ const TOUR_STEPS = [
     runTimer();
   }
 
-  const visible = (el) =>
-    el && el.getClientRects().length > 0 && (el.checkVisibility?.({ visibilityProperty: true }) ?? true);
+  const isVisible = (element) =>
+    element &&
+    element.getClientRects().length > 0 &&
+    (element.checkVisibility?.({ visibilityProperty: true }) ?? true);
 
   // Point the cursor at the bottom-center of the target; flip the bubble above when near the bottom.
   // The bubble is shifted horizontally so it always stays inside the screen (matters on phones).
   function place() {
     if (!target) return;
-    const r = target.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth; // visible width (innerWidth grows if anything overflows)
-    const x = Math.min(Math.max(r.left + Math.min(r.width / 2, 160), 12), vw - 40);
-    const y = Math.min(Math.max(r.bottom - Math.min(r.height * 0.25, 40), 12), innerHeight - 40);
+    const rect = target.getBoundingClientRect();
+    const viewportWidth = document.documentElement.clientWidth; // visible width (innerWidth grows if anything overflows)
+    const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+    const x = clamp(rect.left + Math.min(rect.width / 2, 160), 12, viewportWidth - 40);
+    const y = clamp(rect.bottom - Math.min(rect.height * 0.25, 40), 12, innerHeight - 40);
     cursor.style.transform = `translate(${x}px, ${y}px)`;
     cursor.classList.toggle("flip-y", y > innerHeight - 190);
-    const bw = bubble.offsetWidth;
-    const left = Math.min(Math.max(x + 18, 8), vw - bw - 8);
+    const left = clamp(x + 18, 8, viewportWidth - bubble.offsetWidth - 8);
     bubble.style.left = `${left - x}px`;
   }
   const follow = () => {
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(place);
+    cancelAnimationFrame(frameRequest);
+    frameRequest = requestAnimationFrame(place);
   };
 
-  function show(n) {
+  function show(index) {
     target?.classList.remove("tour-focus");
-    i = n;
-    if (i >= steps.length) return end();
-    const step = steps[i];
+    stepIndex = index;
+    if (stepIndex >= steps.length) return end();
+    const step = steps[stepIndex];
     target = document.querySelector(step.el);
     target.classList.add("tour-focus");
     target.classList.add("in"); // force reveal-on-scroll content to show
-    target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
     textEl.textContent = step.text;
-    countEl.textContent = `${i + 1} / ${steps.length}`;
-    nextBtn.textContent = i === steps.length - 1 ? "Done" : "Next";
+    countEl.textContent = `${stepIndex + 1} / ${steps.length}`;
+    nextBtn.textContent = stepIndex === steps.length - 1 ? "Done" : "Next";
     place();
 
     // restart the progress bar and the auto-advance timer for this step
     remaining = stepDuration(step.text);
     bar.style.animation = "none";
-    void bar.offsetWidth;
+    void bar.offsetWidth; // force a reflow so the animation restarts
     bar.style.animation = "";
     bar.style.animationDuration = `${remaining}ms`;
     if (!paused) runTimer();
   }
 
   function start() {
-    steps = TOUR_STEPS.filter((s) => visible(document.querySelector(s.el)));
+    steps = TOUR_STEPS.filter((step) => isVisible(document.querySelector(step.el)));
     if (!steps.length) return;
     cursor.hidden = false;
     requestAnimationFrame(() => cursor.classList.add("on"));
@@ -148,21 +151,25 @@ const TOUR_STEPS = [
     localStorage.setItem("tourDone", "1");
   }
 
-  nextBtn.addEventListener("click", () => show(i + 1));
+  nextBtn.addEventListener("click", () => show(stepIndex + 1));
   again.querySelector("button").addEventListener("click", () => {
     if (!cursor.hidden) end();
     start();
   });
   cursor.querySelector(".tour-skip").addEventListener("click", end);
-  document.addEventListener("keydown", (e) => {
+  document.addEventListener("keydown", (event) => {
     if (cursor.hidden || document.body.classList.contains("ask-open")) return;
-    if (e.key === "Escape") end();
-    else if (e.key === "ArrowRight") show(i + 1);
-    else if (e.key === "ArrowLeft" && i > 0) show(i - 1);
+    if (event.key === "Escape") end();
+    else if (event.key === "ArrowRight") show(stepIndex + 1);
+    else if (event.key === "ArrowLeft" && stepIndex > 0) show(stepIndex - 1);
   });
   // Hover-to-pause is mouse only: on touch screens a tap would pause without ever resuming.
-  bubble.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && pause());
-  bubble.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && resume());
+  bubble.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") pause();
+  });
+  bubble.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse") resume();
+  });
 
   if (!localStorage.getItem("tourDone")) setTimeout(start, 1200);
 })();

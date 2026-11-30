@@ -1,27 +1,48 @@
 /* ===========================
    SIDEBAR PREFS (theme + sound)
    =========================== */
-.prefs { display: flex; align-items: center; gap: .5rem; }
+.prefs {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
 .theme-switch {
-  display: inline-flex; gap: .15rem;
+  display: inline-flex;
+  gap: .15rem;
   padding: .2rem;
   border: 1px solid var(--border);
   border-radius: 999px;
 }
 .theme-switch button, .sound-toggle {
-  width: 28px; height: 28px;
-  display: grid; place-items: center;
-  background: none; border: 0; border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: 50%;
   color: var(--muted);
   cursor: pointer;
   transition: color .2s, background .2s;
 }
-.sound-toggle { width: 36px; height: 36px; border: 1px solid var(--border); }
+.sound-toggle {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+}
 .theme-switch button:hover, .sound-toggle:hover { color: var(--text); }
-.theme-switch button[aria-checked="true"] { color: var(--text); background: var(--surface-2); }
+.theme-switch button[aria-checked="true"] {
+  color: var(--text);
+  background: var(--surface-2);
+}
 .theme-switch svg, .sound-toggle svg {
-  width: 15px; height: 15px;
-  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ===========================
@@ -64,7 +85,10 @@
   border-color: #cfcfcf;
   box-shadow: 0 18px 40px rgba(0, 0, 0, .1);
 }
-[data-theme="light"] .cert-icon { background: #fff; border-color: var(--border); }
+[data-theme="light"] .cert-icon {
+  background: #fff;
+  border-color: var(--border);
+}
 [data-theme="light"] .cert-meta { color: #9a9a9a; }
 
 /* github graph: darker dots = more activity */
@@ -76,11 +100,17 @@
 
 /* projects */
 [data-theme="light"] .fan-card { box-shadow: 0 30px 60px rgba(0, 0, 0, .1); }
-[data-theme="light"] .thumb { background: linear-gradient(160deg, #f2f2f2, #e4e4e4); color: rgba(0, 0, 0, .12); }
+[data-theme="light"] .thumb {
+  background: linear-gradient(160deg, #f2f2f2, #e4e4e4);
+  color: rgba(0, 0, 0, .12);
+}
 [data-theme="light"] .gallery { background: #f0f0f0; }
 [data-theme="light"] .gallery-dot { background: rgba(0, 0, 0, .25); }
 [data-theme="light"] .gallery-dot.active { background: var(--accent); }
-[data-theme="light"] .ptag-status { color: #16a34a; border-color: rgba(22, 163, 74, .4); }
+[data-theme="light"] .ptag-status {
+  color: #16a34a;
+  border-color: rgba(22, 163, 74, .4);
+}
 
 /* tool icons that were pure white */
 [data-theme="light"] .ic-github, [data-theme="light"] .ic-openai { --c: #111111; }

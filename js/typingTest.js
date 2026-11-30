@@ -17,7 +17,7 @@ const TYPE_COUNT = 25;
   trigger.innerHTML = 'Typing test <span class="ask-keys"><kbd>Alt</kbd> + <kbd>J</kbd></span>';
   document.querySelector(".sidebar .side-bottom")?.before(trigger);
 
-  const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+  const KEYBOARD_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
   const overlay = document.createElement("div");
   overlay.className = "ask-overlay type-overlay";
   overlay.hidden = true;
@@ -33,26 +33,28 @@ const TYPE_COUNT = 25;
       </div>
       <p class="type-text" data-text></p>
       <div class="type-kb" aria-hidden="true">
-        ${rows.map((r) => `<div>${[...r].map((k) => `<kbd data-key="${k}">${k}</kbd>`).join("")}</div>`).join("")}
+        ${KEYBOARD_ROWS.map((row) => `<div>${[...row].map((key) => `<kbd data-key="${key}">${key}</kbd>`).join("")}</div>`).join("")}
         <div><kbd data-key=" " class="space">space</kbd></div>
       </div>
       <p class="type-hint"><kbd>tab</kbd> restart <kbd>esc</kbd> close</p>
     </div>`;
   document.body.append(overlay);
 
-  const $ = (s) => overlay.querySelector(s);
-  const textEl = $("[data-text]");
-  const wpmEl = $("[data-wpm]");
-  const accEl = $("[data-acc]");
-  const timeEl = $("[data-time]");
-  const keys = Object.fromEntries([...overlay.querySelectorAll("[data-key]")].map((k) => [k.dataset.key, k]));
+  const textEl = overlay.querySelector("[data-text]");
+  const wpmEl = overlay.querySelector("[data-wpm]");
+  const accEl = overlay.querySelector("[data-acc]");
+  const timeEl = overlay.querySelector("[data-time]");
+  // On-screen keys by character, e.g. keys["a"] is the <kbd> for "a".
+  const keys = Object.fromEntries(
+    [...overlay.querySelectorAll("[data-key]")].map((keyEl) => [keyEl.dataset.key, keyEl]),
+  );
 
   let text = "";
-  let chars = [];
-  let pos = 0;
+  let chars = []; // one <span> per character of `text`
+  let pos = 0; // index of the next character to type
   let typed = 0;
   let errors = 0;
-  let start = 0;
+  let start = 0; // time of the first keystroke
   let timer = null;
   let done = false;
   let lastFocus = null;
@@ -61,15 +63,16 @@ const TYPE_COUNT = 25;
 
   function updateStats() {
     const secs = elapsed();
-    const correct = chars.slice(0, pos).filter((c) => c.classList.contains("ok")).length;
+    const correct = chars.slice(0, pos).filter((char) => char.classList.contains("ok")).length;
+    // WPM counts every 5 correct characters as one word.
     wpmEl.textContent = secs > 0 ? Math.round(correct / 5 / (secs / 60)) : 0;
     accEl.textContent = typed ? Math.round(((typed - errors) / typed) * 100) : 100;
     timeEl.textContent = Math.floor(secs);
   }
 
   function markNext() {
-    chars.forEach((c) => c.classList.remove("cur"));
-    Object.values(keys).forEach((k) => k.classList.remove("next"));
+    chars.forEach((char) => char.classList.remove("cur"));
+    Object.values(keys).forEach((keyEl) => keyEl.classList.remove("next"));
     if (pos < chars.length) {
       chars[pos].classList.add("cur");
       keys[text[pos]]?.classList.add("next");
@@ -82,11 +85,12 @@ const TYPE_COUNT = 25;
     start = 0;
     pos = typed = errors = 0;
     done = false;
-    const words = Array.from({ length: TYPE_COUNT }, () => TYPE_WORDS[Math.floor(Math.random() * TYPE_WORDS.length)]);
+    const randomWord = () => TYPE_WORDS[Math.floor(Math.random() * TYPE_WORDS.length)];
+    const words = Array.from({ length: TYPE_COUNT }, randomWord);
     text = words.join(" ");
     // Words wrap as whole units; each character is its own span for coloring.
     textEl.innerHTML = words
-      .map((w) => `<span class="w">${[...w].map((c) => `<span>${c}</span>`).join("")}</span>`)
+      .map((word) => `<span class="w">${[...word].map((char) => `<span>${char}</span>`).join("")}</span>`)
       .join("<span> </span>");
     // querySelectorAll returns matches in document order: letters and spaces interleaved.
     chars = [...textEl.querySelectorAll(".w > span, .type-text > span:not(.w)")];
@@ -121,43 +125,44 @@ const TYPE_COUNT = 25;
 
   overlay.tabIndex = -1;
   trigger.addEventListener("click", open);
-  overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) close();
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) close(); // click on the backdrop
   });
 
-  document.addEventListener("keydown", (e) => {
-    if (e.altKey && e.key.toLowerCase() === "j") {
-      e.preventDefault();
+  document.addEventListener("keydown", (event) => {
+    if (event.altKey && event.key.toLowerCase() === "j") {
+      event.preventDefault();
       isOpen() ? close() : open();
       return;
     }
     if (!isOpen()) return;
-    if (e.key === "Escape") return close();
-    if (e.key === "Tab") {
-      e.preventDefault();
+    if (event.key === "Escape") return close();
+    if (event.key === "Tab") {
+      event.preventDefault();
       return reset();
     }
-    if (e.ctrlKey || e.metaKey || e.altKey || done) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || done) return;
 
-    const k = e.key.toLowerCase();
-    if (keys[k]) {
-      keys[k].classList.add("hit");
-      setTimeout(() => keys[k].classList.remove("hit"), 120);
+    // Flash the matching on-screen key.
+    const keyEl = keys[event.key.toLowerCase()];
+    if (keyEl) {
+      keyEl.classList.add("hit");
+      setTimeout(() => keyEl.classList.remove("hit"), 120);
     }
 
-    if (e.key === "Backspace") {
-      e.preventDefault();
+    if (event.key === "Backspace") {
+      event.preventDefault();
       if (pos > 0) chars[--pos].classList.remove("ok", "bad");
-    } else if (e.key.length === 1) {
-      e.preventDefault();
+    } else if (event.key.length === 1) {
+      event.preventDefault();
       if (!start) {
         start = Date.now();
         timer = setInterval(updateStats, 200);
       }
-      const ok = e.key === text[pos];
-      chars[pos].classList.add(ok ? "ok" : "bad");
+      const isCorrect = event.key === text[pos];
+      chars[pos].classList.add(isCorrect ? "ok" : "bad");
       typed++;
-      if (!ok) errors++;
+      if (!isCorrect) errors++;
       pos++;
       if (pos === chars.length) return finish();
     } else {

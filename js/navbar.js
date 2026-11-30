@@ -1,15 +1,23 @@
 // ---------- Mobile sidebar drawer ----------
-const sidebar = document.getElementById("sidebar");
-const burger = document.getElementById("burger");
+(() => {
+  const sidebar = document.getElementById("sidebar");
+  const burger = document.getElementById("burger");
 
-const setOpen = (open) => {
-  sidebar.classList.toggle("open", open);
-  burger.classList.toggle("open", open);
-  burger.setAttribute("aria-expanded", String(open));
-};
+  function setMenuOpen(isOpen) {
+    sidebar.classList.toggle("open", isOpen);
+    burger.classList.toggle("open", isOpen);
+    burger.setAttribute("aria-expanded", String(isOpen));
+  }
 
-burger.addEventListener("click", () => setOpen(!sidebar.classList.contains("open")));
-sidebar.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") setOpen(false);
-});
+  burger.addEventListener("click", () => {
+    setMenuOpen(!sidebar.classList.contains("open"));
+  });
+
+  // Close the drawer after picking a link or pressing Escape.
+  sidebar.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setMenuOpen(false));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setMenuOpen(false);
+  });
+})();

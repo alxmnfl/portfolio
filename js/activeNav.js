@@ -1,19 +1,22 @@
 // ---------- Active nav link while scrolling ----------
-const sections = [...document.querySelectorAll("section[id]")];
-const linkFor = (id) => navLinks.querySelector(`a[href="#${id}"]`);
+// Highlights the sidebar link of the section that is in the middle of the screen.
+(() => {
+  const nav = document.getElementById("navLinks");
+  const sections = document.querySelectorAll("section[id]");
 
-const activeObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting) {
-        navLinks
-          .querySelectorAll("a")
-          .forEach((a) => a.classList.remove("active"));
-        linkFor(e.target.id)?.classList.add("active");
-      }
-    });
-  },
-  { rootMargin: "-45% 0px -50% 0px" },
-);
-sections.forEach((s) => activeObserver.observe(s));
+  function setActiveLink(sectionId) {
+    nav.querySelectorAll("a").forEach((link) => link.classList.remove("active"));
+    nav.querySelector(`a[href="#${sectionId}"]`)?.classList.add("active");
+  }
 
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) setActiveLink(entry.target.id);
+      });
+    },
+    { rootMargin: "-45% 0px -50% 0px" }, // only a thin band in the middle of the viewport counts
+  );
+
+  sections.forEach((section) => observer.observe(section));
+})();
