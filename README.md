@@ -1,3 +1,3 @@
 # portfolio
 
-Personal portfolio of Alexander Monfiel, front-end developer. Plain HTML, CSS and JavaScript, no build step.
+Personal portfolio of Alexander Monfiel, back-end web developer (PHP, Laravel, MySQL). Site is plain HTML, CSS and JavaScript, no build step.

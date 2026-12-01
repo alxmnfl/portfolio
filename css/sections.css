@@ -414,18 +414,6 @@
   text-transform: uppercase;
   color: var(--muted);
 }
-.stack-sub-first { margin-top: 0; }
-.stack-sub em {
-  font-style: normal;
-  letter-spacing: .04em;
-  text-transform: none;
-  opacity: .7;
-}
-.stack-chips-muted span {
-  color: var(--muted);
-  background: transparent;
-  border-style: dashed;
-}
 
 .tools {
   display: flex;

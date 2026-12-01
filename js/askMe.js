@@ -5,12 +5,12 @@ const ASK_KB = [
   {
     keys: ["who", "yourself", "introduce", "name", "alexander", "alex"],
     answer:
-      "I'm Alexander Monfiel, a front-end developer from the Philippines. I build responsive, interactive interfaces with HTML, CSS and JavaScript.",
+      "I'm Alexander Monfiel, a back-end web developer from the Philippines. I build web apps and REST APIs with PHP, Laravel and MySQL.",
   },
   {
     keys: ["stack", "tech", "skills", "language", "languages", "framework", "html", "css", "javascript", "tailwind", "php", "laravel", "mysql", "python", "flask"],
     answer:
-      "On the front end I use HTML, CSS, JavaScript and Tailwind CSS. I've also built back ends with PHP, Laravel, MySQL, Python and Flask.",
+      "My main stack is PHP, Laravel and MySQL, exposed through REST APIs.",
   },
   {
     keys: ["tools", "ai", "claude", "gemini", "codex", "vscode", "git", "editor"],
@@ -50,7 +50,7 @@ const ASK_KB = [
   {
     keys: ["learning", "learn", "path", "roadmap", "plan", "goal", "goals", "next", "future", "react", "typescript", "full-stack", "fullstack", "backend", "back-end"],
     answer:
-      "I'm mastering the front end now: React, TypeScript, Tailwind CSS, accessibility and performance. After that I'll go deep on the back end and become a full-stack developer.",
+      "I'm going deeper on the back end: Laravel, API design, auth and real-time features, with the goal of becoming a full-stack developer.",
   },
   {
     keys: ["experience", "years", "long", "senior", "junior"],
